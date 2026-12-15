@@ -291,6 +291,40 @@
                         </child>
                       </object>
                     </child>
+                    <child>
+                      <object class="GtkGrid">
+                        <property name="focusable">False</property>
+                        <property name="margin_start">12</property>
+                        <property name="margin_end">12</property>
+                        <property name="margin_top">6</property>
+                        <property name="margin_bottom">6</property>
+                        <property name="column_spacing">32</property>
+                        <property name="tooltip_markup" translatable="yes">Monitor the application opens on, by connector name (e.g. &lt;i&gt;DP-1&lt;/i&gt;), or several in order of preference, separated by commas: the first one connected. Applies to the same windows as the workspace, which takes precedence.</property>
+                        <child>
+                          <object class="GtkLabel">
+                            <property name="focusable">False</property>
+                            <property name="hexpand">1</property>
+                            <property name="use_markup">True</property>
+                            <property name="label" translatable="yes">Insert into monitor &lt;i&gt;(connector names)&lt;/i&gt;</property>
+                            <property name="xalign">0</property>
+                            <layout>
+                              <property name="column">0</property>
+                              <property name="row">0</property>
+                            </layout>
+                          </object>
+                        </child>
+                        <child>
+                          <object class="GtkEntry" id="monitor">
+                            <property name="width_chars">16</property>
+                            <property name="max_width_chars">16</property>
+                            <layout>
+                              <property name="column">2</property>
+                              <property name="row">0</property>
+                            </layout>
+                          </object>
+                        </child>
+                      </object>
+                    </child>
                   </object>
                 </child>
                 <child>

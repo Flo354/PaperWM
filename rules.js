@@ -6,8 +6,8 @@ import * as Main from 'resource:///org/gnome/shell/ui/main.js';
 import { Settings, Tiling, Utils } from './imports.js';
 
 /**
- * Winprops as windows open, after niri's window rules. Where a window opens: its workspace (`spaceIndex`), its
- * `position` among the windows there.
+ * Winprops as windows open, after niri's window rules. Where a window opens: its workspace (`spaceIndex`), the
+ * `monitor` that shows it, its `position` among the windows there.
  *
  * `_openedAt`, set on every window PaperWM opens, is the time it did, in microseconds. It survives disable, as
  * Tiling's saveState: a window without it opened while PaperWM was not there to see it, and opens on enable.
@@ -126,7 +126,7 @@ export function openingSpaceIndex(metaWindow, winprop) {
 
     if (!winprop.scratch_layer)
         metaWindow._openingPosition = winprop.position;
-    return winprop.spaceIndex;
+    return winprop.spaceIndex ?? monitorSpaceIndex(metaWindow, winprop.monitor);
 }
 
 /**
@@ -194,4 +194,23 @@ export function openingColumn(metaWindow, space) {
  */
 export function workspaceCount() {
     return Math.max(0, ...Settings.winprops.map(w => Number.isInteger(w.spaceIndex) ? w.spaceIndex + 1 : 0));
+}
+
+/**
+ * The index of the workspace that the monitor a winprop names shows.
+ * @param {Meta.Window} metaWindow
+ * @param {string} [connectors] the winprop's `monitor`: connector names in order of preference, separated
+ * by commas, e.g. `DP-1, HDMI-1`
+ * @returns {number|undefined} undefined when none of the monitors is connected, or when the window is
+ * already on that workspace
+ */
+function monitorSpaceIndex(metaWindow, connectors) {
+    const manager = global.backend.get_monitor_manager();
+    for (const connector of (connectors ?? '').split(',').map(c => c.trim()).filter(c => c)) {
+        const monitor = Main.layoutManager.monitors[manager.get_monitor_for_connector(connector)];
+        const space = monitor && Tiling.spaces.monitors.get(monitor);
+        if (space)
+            return space === Tiling.spaces.spaceOfWindow(metaWindow) ? undefined : space.index;
+    }
+    return undefined;
 }

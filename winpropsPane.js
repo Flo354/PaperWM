@@ -1,3 +1,4 @@
+import Gdk from 'gi://Gdk';
 import GLib from 'gi://GLib';
 import GObject from 'gi://GObject';
 import Gtk from 'gi://Gtk';
@@ -109,6 +110,7 @@ export const WinpropsRow = GObject.registerClass({
         'space',
         'position',
         'focus',
+        'monitor',
         'deleteButton',
     ],
     Properties: {
@@ -232,6 +234,14 @@ export const WinpropsRow = GObject.registerClass({
         this._connectEntry(this._position, 'position', /^\d+$/, Number);
         this._position.set_sensitive(!this.winprop.scratch_layer);
 
+        this._connectEntry(this._monitor, 'monitor', /\S/, text => text.trim());
+        // The connected monitors as an example
+        const monitors = Gdk.Display.get_default()?.get_monitors();
+        const connectors = [];
+        for (let i = 0; i < (monitors?.get_n_items() ?? 0); i++)
+            connectors.push(monitors.get_item(i).get_connector());
+        this._monitor.set_placeholder_text(connectors.filter(c => c).join(', '));
+
         this._updateState();
     }
 
@@ -335,6 +345,9 @@ export const WinpropsRow = GObject.registerClass({
         }
         else if (this.winprop.spaceIndex !== undefined) {
             return 'workspace';
+        }
+        else if (this.winprop.monitor) {
+            return 'monitor';
         }
         else if (this.winprop.position !== undefined) {
             return 'position';
