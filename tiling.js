@@ -4145,12 +4145,17 @@ export function insertWindow(metaWindow, options = {}) {
     const dropping = options?.dropping ?? false;
     const dropCallback = options?.dropCallback ?? function() {};
 
-    // Add newly created windows to the space being previewed
+    // Add newly created windows to the space being previewed, and a transient to its parent's: Mutter puts
+    // a Wayland transient on the active workspace, as it learns the parent later, and would move the parent
+    // along with a transient sent anywhere else
+    const parent = metaWindow.get_transient_for();
+    const workspace = parent ? parent.get_workspace() : spaces.selectedSpace.workspace;
     if (!existing &&
         !metaWindow.is_on_all_workspaces() &&
-        metaWindow.get_workspace() !== spaces.selectedSpace.workspace) {
+        workspace &&
+        metaWindow.get_workspace() !== workspace) {
         metaWindow.redirected = true;
-        metaWindow.change_workspace(spaces.selectedSpace.workspace);
+        metaWindow.change_workspace(workspace);
         return;
     }
 
