@@ -351,8 +351,10 @@ class SettingsWidget {
         //       first as a workaround.
         const wsIndices = this.range(nWorkspaces);
         const wsSettingsByIndex = wsIndices.map(i => this.workspaceSettings.getWorkspaceSettings(i)[1]);
-        const wsIndicesSelectedFirst =
-            this.swapArrayElements(wsIndices.slice(), 0, selectedWorkspace);
+        // The selected workspace may have no settings yet: none exist before PaperWM first runs
+        const wsIndicesSelectedFirst = selectedWorkspace < nWorkspaces
+            ? this.swapArrayElements(wsIndices.slice(), 0, selectedWorkspace)
+            : wsIndices.slice();
 
         for (let i of wsIndicesSelectedFirst) {
             const view = this.createWorkspacePage(wsSettingsByIndex[i], i);
@@ -396,7 +398,10 @@ class SettingsWidget {
             if (this._updatingName)
                 return;
 
+            // -1 while the combo is empty, as before PaperWM first runs
             const active = workspaceCombo.get_active();
+            if (active < 0)
+                return;
             workspaceStack.set_visible_child_name(active.toString());
         });
 
