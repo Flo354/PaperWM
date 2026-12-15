@@ -1917,12 +1917,16 @@ border-radius: ${borderWidth}px;
     updateSpaceIconPositions() {
         // get positions of topbar elements to replicate positions in spaces
         const vertex = new Graphene.Point3D({ x: 0, y: 0 });
+        // The topbar elements are at NaN until allocated, as right after enable(): a later call sets the position
+        const isPosition = p => Number.isFinite(p.x) && Number.isFinite(p.y);
         const labelPosition = Topbar.menu.label.apply_relative_transform_to_point(Main.panel, vertex);
-        this.workspaceLabel.set_position(labelPosition.x, labelPosition.y);
+        if (isPosition(labelPosition))
+            this.workspaceLabel.set_position(labelPosition.x, labelPosition.y);
 
         if (Settings.prefs.show_workspace_indicator) {
             const focusPosition = Topbar.focusButton.apply_relative_transform_to_point(Main.panel, vertex);
-            this.focusModeIcon.set_position(focusPosition.x, focusPosition.y);
+            if (isPosition(focusPosition))
+                this.focusModeIcon.set_position(focusPosition.x, focusPosition.y);
         } else {
             // using gnome pill, set focus icon at first position
             this.focusModeIcon.set_position(0, 0);
