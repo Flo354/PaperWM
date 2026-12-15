@@ -75,6 +75,7 @@ const actions = {
         'center-horizontally',
         'center-vertically',
         'center',
+        'center-visible-columns',
         'paper-toggle-fullscreen',
         'toggle-maximize-width',
         'expand-to-available-width',

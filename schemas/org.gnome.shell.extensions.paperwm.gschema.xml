@@ -454,6 +454,11 @@
       <default><![CDATA[['<Super><Ctrl>f']]]></default>
       <summary>Widen the active column to the width the other columns in view leave free</summary>
     </key>
+
+    <key type="as" name="center-visible-columns">
+      <default><![CDATA[['<Super><Ctrl>c']]]></default>
+      <summary>Center the columns in view</summary>
+    </key>
   </schema>
 
   <schema id="org.gnome.shell.extensions.paperwm.workspace">

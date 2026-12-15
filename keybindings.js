@@ -350,6 +350,10 @@ export function setupActions(settings) {
     registerPaperAction('expand-to-available-width',
         Columns.expandToAvailableWidth,
         Meta.KeyBindingFlags.PER_WINDOW);
+
+    registerPaperAction('center-visible-columns',
+        Columns.centerVisibleColumns,
+        Meta.KeyBindingFlags.PER_WINDOW);
 }
 
 export function idOf(mutterName) {

@@ -126,6 +126,7 @@ You can scroll the tiling by swiping the trackpad horizontally with three finger
 | <kbd>Super</kbd><kbd>O</kbd>                                                                      | Expel the bottom window from vertically tiled windows |
 | <kbd>Shift</kbd><kbd>Super</kbd><kbd>O</kbd>                                                      | Expel the active window from vertically tiled windows |
 | <kbd>Super</kbd><kbd>C</kbd>                                                                      | Center windows horizontally |
+| <kbd>Super</kbd><kbd>Ctrl</kbd><kbd>C</kbd>                                                       | Center the columns in view |
 | <kbd>Shift</kbd><kbd>Super</kbd><kbd>F</kbd>                                                      | Toggle fullscreen |
 | <kbd>Super</kbd><kbd>F</kbd>                                                                      | Maximize the width of a window |
 | <kbd>Super</kbd><kbd>Ctrl</kbd><kbd>F</kbd>                                                       | Widen the active column to the width the other columns in view leave free |

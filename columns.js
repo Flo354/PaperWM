@@ -73,3 +73,27 @@ export function expandToAvailableWidth(metaWindow) {
     const f = metaWindow.get_frame_rect();
     metaWindow.move_resize_frame(true, f.x, f.y, columnWidth(space[index]) + available, f.height);
 }
+
+/**
+ * Scrolls the view so that the columns fully in view, the window's among them, are centered as a group.
+ * @param {Meta.Window} metaWindow
+ */
+export function centerVisibleColumns(metaWindow) {
+    const space = Tiling.spaces.spaceOfWindow(metaWindow);
+    const index = space?.indexOf(metaWindow) ?? -1;
+    // The center focus mode centers the selected window again at the next move
+    if (index === -1 || space.focusMode === Tiling.FocusModes.CENTER)
+        return;
+
+    const range = columnsInView(space, index);
+    if (!range)
+        return;
+
+    const [first, last] = range;
+    let width = (last - first) * Settings.prefs.window_gap;
+    for (let i = first; i <= last; i++)
+        width += columnWidth(space[i]);
+
+    const workArea = space.workArea();
+    Tiling.move_to(space, space[first][0], { x: workArea.x + Math.round((workArea.width - width) / 2) });
+}
