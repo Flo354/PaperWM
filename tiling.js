@@ -593,6 +593,10 @@ export class Space extends Array {
                 else {
                     console.warn("invalid preferredWidth unit:", `'${prop.unit}'`, "(should be 'px' or '%')");
                 }
+                // An initial width: once the window has it, its width is its own (see addResizeHandler).
+                // Number(): settings.js parses a px value into a Number object
+                if (f.width === Number(targetWidth))
+                    delete mw.preferredWidth;
             }
 
             if (resizable) {
@@ -3688,7 +3692,8 @@ export function registerWindow(metaWindow) {
                                 true,
                                 f.x,
                                 f.y,
-                                f.width,
+                                // a width the layout asked for and the client has not taken yet, if any
+                                metaWindow._targetWidth ?? f.width,
                                 metaWindow._targetHeight
                             );
                         }
@@ -3791,6 +3796,9 @@ export function addResizeHandler(metaWindow) {
         return;
     }
     signals.connect(metaWindow, 'size-changed', mw => {
+        // The client answered the request for its preferred width, an initial width, with whatever width
+        // it could take: from now on, layouts keep that width
+        delete mw.preferredWidth;
         Utils.later_add(Meta.LaterType.RESIZE, () => {
             resizeHandler(mw);
         });
@@ -4368,10 +4376,7 @@ Opening "${metaWindow?.title}" on current space.`);
         resizeHandler(metaWindow);
         connectSizeChanged(true);
 
-        // // remove winprop props after window shown
         callbackOnActorShow(actor, () => {
-            delete metaWindow.preferredWidth;
-
             Main.activateWindow(metaWindow);
             ensureViewport(space.selectedWindow, space);
             space.setSpaceTopbarElementsVisible(true);
