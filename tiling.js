@@ -8,7 +8,7 @@ import St from 'gi://St';
 import * as Main from 'resource:///org/gnome/shell/ui/main.js';
 
 import {
-    Settings, Utils, Lib, Gestures, Navigator, Grab, Topbar, Scratch, Stackoverlay, Background, Rules
+    Settings, Utils, Lib, Gestures, Navigator, Grab, Topbar, Scratch, Stackoverlay, Background, Attention, Rules
 } from './imports.js';
 import { Easer, DispatcherMode } from './utils.js';
 import { ClickOverlay } from './stackoverlay.js';
@@ -4301,6 +4301,7 @@ Opening "${metaWindow?.title}" on current space.`);
         showWindow(metaWindow);
         // Make sure the window isn't hidden behind the space (eg. dialogs)
         !existing && metaWindow.make_above();
+        !existing && isTransient(metaWindow) && Attention.dialogOpened(metaWindow, space);
         return;
     }
 

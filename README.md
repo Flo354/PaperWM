@@ -251,6 +251,12 @@ You can style both the coloured position bar and the dimmed "position bar backdr
 
 _Note: PaperWM overrides the default Gnome Top Bar style to be completely transparent so that the dimmed `window-position-bar-backdrop` and `window-position-bar` elements are visible._
 
+## Windows waiting for attention ##
+
+A window that asks for attention, as Mutter reports it (an application that tried to activate one of its windows, an X11 window with the urgency hint), shows in the Top Bar next to the workspace name, as in [niri](https://github.com/YaLTeR/niri): the icon of its application, a red dot, and the number of windows waiting when there are several. A window stops waiting when it gets the focus; clicking the badge activates the window that asked last. A dialog that opens on a workspace no monitor shows makes its window ask for attention.
+
+The dot can be styled through the `paperwm-attention-dot` CSS class (see `user.css` in [User configuration & development](#user-configuration--development) section).
+
 ## Window Focus Modes ##
 
 [#482](https://github.com/paperwm/PaperWM/pull/482) added the concept of `window focus modes` to PaperWM.  A `focus mode` controls how windows are "focused".  The following modes are currently available:

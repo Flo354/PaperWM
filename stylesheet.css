@@ -73,6 +73,14 @@ NOTE: please update `./config/users.css` with any new styles added here.
     border-radius: 1px;
 }
 
+.paperwm-attention-dot {
+    background-color: #e01b24;
+    border-radius: 4px;
+    width: 8px;
+    height: 8px;
+    margin: 0 4px;
+}
+
 .paperwm-tab-indicator {
     spacing: 4px;
 }
