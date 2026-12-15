@@ -81,6 +81,8 @@ Most keybindings will grab the keyboard while <kbd>Super</kbd> is held down, onl
 
 All PaperWM keybinds can be changed (and disabled) via PaperWM extension settings, which can be accessed through [`Extensions`](https://apps.gnome.org/Extensions/) ⟶ `PaperWM` ⟶ `Settings`.
 
+<kbd>Shift</kbd><kbd>Super</kbd><kbd>/</kbd> shows the main keybindings, as they are currently set. Any key or click closes it.
+
 Window management and navigation is based around the three following concepts.
 
 ### Scrollable window tiling ###
@@ -145,6 +147,7 @@ You can scroll the tiling by swiping the trackpad horizontally with three finger
 | <kbd>Super</kbd><kbd>Shift</kbd><kbd>Alt</kbd><kbd>R</kbd>                                        | Resize the window (cycles backwards through useful heights) |
 | <kbd>Super</kbd><kbd>t</kbd>                                                                      | Take window(s) dropping when finished navigating |
 | _Not set by default (set in extension settings)_                                                  | Activate the window under mouse cursor |
+| <kbd>Shift</kbd><kbd>Super</kbd><kbd>/</kbd>                                                      | Show the main keybindings |
 
 ### The workspace stack & monitors ###
 

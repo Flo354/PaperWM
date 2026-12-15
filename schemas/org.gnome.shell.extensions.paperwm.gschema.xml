@@ -484,6 +484,11 @@
       <default><![CDATA[['<Super>w']]]></default>
       <summary>Show the active column as tabs, or as a stack again</summary>
     </key>
+
+    <key type="as" name="show-hotkey-overlay">
+      <default><![CDATA[['<Super><Shift>slash']]]></default>
+      <summary>Show the main keyboard shortcuts</summary>
+    </key>
   </schema>
 
   <schema id="org.gnome.shell.extensions.paperwm.workspace">

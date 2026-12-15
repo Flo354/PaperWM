@@ -6,7 +6,7 @@ import * as Main from 'resource:///org/gnome/shell/ui/main.js';
 
 import {
     Settings, Utils, Tiling, Navigator,
-    App, Scratch, LiveAltTab, Topbar, Columns, Tabs
+    App, Scratch, LiveAltTab, Topbar, Columns, HotkeyOverlay, Tabs
 } from './imports.js';
 
 const Seat = (global.stage.get_context?.().get_backend() ??
@@ -371,6 +371,9 @@ export function setupActions(settings) {
     registerPaperAction('toggle-tabbed-column',
         Tabs.toggle,
         Meta.KeyBindingFlags.PER_WINDOW);
+
+    registerPaperAction('show-hotkey-overlay',
+        HotkeyOverlay.toggle);
 }
 
 export function idOf(mutterName) {

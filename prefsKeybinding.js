@@ -94,6 +94,7 @@ const actions = {
         'cycle-height-backwards',
         'take-window',
         'activate-window-under-cursor',
+        'show-hotkey-overlay',
     ],
     workspaces: [
         'previous-workspace',

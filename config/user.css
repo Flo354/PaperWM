@@ -89,6 +89,47 @@ DEFAULT STYLES ARE PROVIDED BELOW FOR REFERENCE:
     margin: 0 4px;
 }
 
+.paperwm-hotkey-overlay-backdrop {
+    background-color: rgba(0, 0, 0, 0.3);
+}
+
+.paperwm-hotkey-overlay {
+    background-color: rgba(30, 30, 30, 0.95);
+    color: #ffffff;
+    border-radius: 16px;
+    padding: 24px 32px;
+    spacing: 16px;
+}
+
+.paperwm-hotkey-overlay-title {
+    font-size: 1.4em;
+    font-weight: bold;
+}
+
+.paperwm-hotkey-overlay-columns {
+    spacing: 48px;
+}
+
+.paperwm-hotkey-overlay-section {
+    padding-bottom: 16px;
+    spacing: 4px;
+}
+
+.paperwm-hotkey-overlay-section-title {
+    font-weight: bold;
+    color: #99c1f1;
+}
+
+.paperwm-hotkey-overlay-key {
+    font-weight: bold;
+    padding-right: 16px;
+}
+
+.paperwm-hotkey-overlay-hint {
+    color: #c0bfbc;
+    font-size: 0.9em;
+}
+
 .paperwm-tab-indicator {
     spacing: 4px;
 }
