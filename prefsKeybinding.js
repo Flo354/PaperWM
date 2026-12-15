@@ -69,6 +69,8 @@ const actions = {
         'move-right',
         'move-up',
         'move-down',
+        'move-first',
+        'move-last',
         'slurp-in',
         'barf-out',
         'barf-out-active',

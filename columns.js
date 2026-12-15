@@ -139,3 +139,25 @@ export function consumeOrExpel(metaWindow, direction) {
     space.emit('full-layout');
     Tiling.ensureViewport(metaWindow, space, { force: true });
 }
+
+/**
+ * Moves the window's column to the start of its space, or to its end.
+ * @param {Meta.Window} metaWindow
+ * @param {boolean} toEnd
+ */
+export function moveColumnToEdge(metaWindow, toEnd) {
+    const space = Tiling.spaces.spaceOfWindow(metaWindow);
+    const index = space?.indexOf(metaWindow) ?? -1;
+    if (index === -1 || index === (toEnd ? space.length - 1 : 0))
+        return;
+
+    const [column] = space.splice(index, 1);
+    if (toEnd)
+        space.push(column);
+    else
+        space.unshift(column);
+
+    space.layout(true, { ensure: false });
+    space.emit('full-layout');
+    Tiling.ensureViewport(metaWindow, space, { force: true });
+}

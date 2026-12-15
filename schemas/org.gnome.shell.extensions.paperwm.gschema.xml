@@ -469,6 +469,16 @@
       <default><![CDATA[['<Super><Ctrl>bracketright']]]></default>
       <summary>Move the active window into the column on the right, or out of its column to the right</summary>
     </key>
+
+    <key type="as" name="move-first">
+      <default><![CDATA[['<Super><Ctrl>Home']]]></default>
+      <summary>Move the active column to the start</summary>
+    </key>
+
+    <key type="as" name="move-last">
+      <default><![CDATA[['<Super><Ctrl>End']]]></default>
+      <summary>Move the active column to the end</summary>
+    </key>
   </schema>
 
   <schema id="org.gnome.shell.extensions.paperwm.workspace">

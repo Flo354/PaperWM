@@ -362,6 +362,11 @@ export function setupActions(settings) {
     registerPaperAction('consume-or-expel-right',
         (mw, _space) => Columns.consumeOrExpel(mw, 1),
         Meta.KeyBindingFlags.PER_WINDOW);
+
+    registerMinimapAction('move-first',
+        (mw, _space) => Columns.moveColumnToEdge(mw, false));
+    registerMinimapAction('move-last',
+        (mw, _space) => Columns.moveColumnToEdge(mw, true));
 }
 
 export function idOf(mutterName) {
