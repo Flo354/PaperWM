@@ -1,5 +1,7 @@
 import Meta from 'gi://Meta';
 
+import * as Main from 'resource:///org/gnome/shell/ui/main.js';
+
 import { Tiling, Utils } from './imports.js';
 
 /**
@@ -14,6 +16,14 @@ let signals, unopened;
 export function enable() {
     signals = new Utils.Signals();
     unopened = new Set();
+    // PaperWM places no window while the overview shows, as when a session starts, then those of the active space
+    // only: the other monitors' windows that opened meanwhile would wait for the user to come to them
+    signals.connect(Main.overview, 'hidden', () => {
+        for (const space of Tiling.spaces.monitors.values()) {
+            if (!Tiling.spaces.isActiveSpace(space))
+                space.moveDone();
+        }
+    });
 }
 
 export function disable() {
