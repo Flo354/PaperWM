@@ -16,7 +16,7 @@ import * as WindowManager from 'resource:///org/gnome/shell/ui/windowManager.js'
 import * as WindowPreview from 'resource:///org/gnome/shell/ui/windowPreview.js';
 import * as Screenshot from 'resource:///org/gnome/shell/ui/screenshot.js';
 
-import { Utils, Tiling, Scratch, Settings, OverviewLayout } from './imports.js';
+import { Utils, Tiling, Scratch, Settings, OverviewLayout, Rules } from './imports.js';
 
 /**
   Some of Gnome Shell's default behavior is really sub-optimal when using
@@ -589,7 +589,7 @@ export function _checkWorkspaces() {
     let i;
     let emptyWorkspaces = [];
     let minimum = Meta.prefs_get_dynamic_workspaces()
-        ? Main.layoutManager.monitors.length + 1
+        ? Math.max(Main.layoutManager.monitors.length + 1, Rules.workspaceCount())
         : Main.layoutManager.monitors.length;
 
     if (!Meta.prefs_get_dynamic_workspaces()) {

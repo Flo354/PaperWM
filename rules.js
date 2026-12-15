@@ -2,7 +2,7 @@ import Meta from 'gi://Meta';
 
 import * as Main from 'resource:///org/gnome/shell/ui/main.js';
 
-import { Tiling, Utils } from './imports.js';
+import { Settings, Tiling, Utils } from './imports.js';
 
 /**
  * Winprops as windows open.
@@ -11,11 +11,17 @@ import { Tiling, Utils } from './imports.js';
  * Tiling's saveState: a window without it opened while PaperWM was not there to see it, and opens on enable.
  */
 
+// Longer than a lock lasts, in milliseconds: 24 days, the most that a signed 32-bit integer holds
+const LOCK = 2 ** 31 - 1;
+
 let signals, unopened;
 
-export function enable() {
+export function enable(extension) {
     signals = new Utils.Signals();
     unopened = new Set();
+    // A workspace that a new rule names
+    signals.connect(extension.getSettings(), 'changed::winprops',
+        () => Main.wm._workspaceTracker._queueCheckWorkspaces());
     // PaperWM places no window while the overview shows, as when a session starts, then those of the active space
     // only: the other monitors' windows that opened meanwhile would wait for the user to come to them
     signals.connect(Main.overview, 'hidden', () => {
@@ -30,6 +36,18 @@ export function disable() {
     signals.destroy();
     signals = null;
     unopened = null;
+    keepWorkspaces(Main.sessionMode.isLocked ? LOCK : 0);
+}
+
+/**
+ * Keeps GNOME Shell from removing the empty workspaces, when they are dynamic. While the screen is locked it
+ * manages them without PaperWM, and would remove those that have others after them: these would change index,
+ * and the winprops name the workspaces by their index.
+ * @param {number} duration in milliseconds, 0 to let it remove them again
+ */
+function keepWorkspaces(duration) {
+    for (let i = 0; i < global.workspace_manager.n_workspaces; i++)
+        Main.wm.keepWorkspaceAlive(global.workspace_manager.get_workspace_by_index(i), duration);
 }
 
 /**
@@ -68,6 +86,9 @@ export function openUnopened() {
     if (!unopened)
         return;
 
+    // PaperWM has its spaces again, and knows which workspaces the monitors show
+    keepWorkspaces(0);
+
     const windows = [...unopened].filter(w => w.get_compositor_private())
         .sort((a, b) => a.get_stable_sequence() - b.get_stable_sequence());
     unopened.clear();
@@ -85,4 +106,13 @@ export function openUnopened() {
             Tiling.openWindow(metaWindow);
         });
     });
+}
+
+/**
+ * The number of workspaces that the winprops need to open windows on the one they name, for dynamic workspaces:
+ * the last one would otherwise exist, and keep its index, only once the ones before it have windows.
+ * @returns {number}
+ */
+export function workspaceCount() {
+    return Math.max(0, ...Settings.winprops.map(w => Number.isInteger(w.spaceIndex) ? w.spaceIndex + 1 : 0));
 }
