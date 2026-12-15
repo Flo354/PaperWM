@@ -4233,6 +4233,9 @@ export function insertWindow(metaWindow, options = {}) {
             return;
         }
 
+        if (winprop && !isTransient(metaWindow))
+            Rules.applyWhenShown(metaWindow, winprop);
+
         /**
          * Address inserting windows that are already fullscreen: windows will be inserted
          * as normal (non-fullscreen) and will be fullscreened after a timeout on actor show.

@@ -8,7 +8,7 @@ import { Settings, Tiling, Utils } from './imports.js';
 /**
  * Winprops as windows open, after niri's window rules. Where a window opens: its workspace (`spaceIndex`), the
  * `monitor` that shows it, its `position` among the windows there. What it opens as: `preferredHeight` in a
- * column.
+ * column, `maximizeWidth`, `fullscreen`.
  *
  * `_openedAt`, set on every window PaperWM opens, is the time it did, in microseconds. It survives disable, as
  * Tiling's saveState: a window without it opened while PaperWM was not there to see it, and opens on enable.
@@ -21,10 +21,11 @@ const STARTING = 60 * 1000 * 1000;
 // Longer than a lock lasts, in milliseconds: 24 days, the most that a signed 32-bit integer holds
 const LOCK = 2 ** 31 - 1;
 
-let signals, unopened;
+let signals, timeouts, unopened;
 
 export function enable(extension) {
     signals = new Utils.Signals();
+    timeouts = new Set();
     unopened = new Set();
     // A workspace that a new rule names
     signals.connect(extension.getSettings(), 'changed::winprops',
@@ -42,6 +43,8 @@ export function enable(extension) {
 export function disable() {
     signals.destroy();
     signals = null;
+    timeouts.forEach(t => Utils.timeout_remove(t));
+    timeouts = null;
     unopened = null;
     keepWorkspaces(Main.sessionMode.isLocked ? LOCK : 0);
 }
@@ -214,6 +217,57 @@ function monitorSpaceIndex(metaWindow, connectors) {
             return space === Tiling.spaces.spaceOfWindow(metaWindow) ? undefined : space.index;
     }
     return undefined;
+}
+
+/**
+ * Applies `maximizeWidth` and `fullscreen` once PaperWM shows the window, as it is done placing it
+ * (Space.moveDone).
+ * @param {Meta.Window} metaWindow
+ * @param {object} winprop
+ */
+export function applyWhenShown(metaWindow, winprop) {
+    if (!winprop.maximizeWidth && !winprop.fullscreen)
+        return;
+
+    // Until the window shows, or closes first
+    const actor = metaWindow.get_compositor_private();
+    signals.connect(actor, 'destroy', () => signals.disconnect(actor));
+    signals.connect(actor, 'show', () => {
+        signals.disconnect(actor);
+        // After the layouts and the activation of a new window, as insertWindow does for a window that
+        // opens fullscreen
+        const timeout = GLib.timeout_add(GLib.PRIORITY_DEFAULT, 100, () => {
+            timeouts.delete(timeout);
+            if (!metaWindow.get_compositor_private())
+                return false;
+
+            const space = Tiling.spaces.spaceOfWindow(metaWindow);
+            if (winprop.fullscreen)
+                metaWindow.make_fullscreen();
+            else if (space?.indexOf(metaWindow) > -1 && !Tiling.isMaximized(metaWindow))
+                maximizeWidth(metaWindow, space);
+            return false;
+        });
+        timeouts.add(timeout);
+    });
+}
+
+/**
+ * Maximizes the width of a window as Tiling.toggleMaximizeHorizontally does, which then restores the width it
+ * had. Through its preferred width, which every layout requests until the window has it: a single request is
+ * lost when another follows before the window answers, as the timeout on `workspace-changed` makes one for a
+ * window that opens on another workspace (Tiling.registerWindow).
+ * @param {Meta.Window} metaWindow
+ * @param {Tiling.Space} space
+ */
+function maximizeWidth(metaWindow, space) {
+    const percent = Math.min(1, Math.max(0.5, Settings.prefs.maximize_width_percent));
+    const value = Math.floor(percent * space.workArea().width) - Settings.prefs.horizontal_margin * 2;
+    const frame = metaWindow.get_frame_rect();
+    if (frame.width < value)
+        metaWindow.unmaximizedRect = frame;
+    metaWindow.preferredWidth = { value, unit: 'px' };
+    space.layout();
 }
 
 /**

@@ -112,6 +112,8 @@ export const WinpropsRow = GObject.registerClass({
         'position',
         'focus',
         'monitor',
+        'maximizeWidth',
+        'fullscreen',
         'deleteButton',
     ],
     Properties: {
@@ -248,6 +250,17 @@ export const WinpropsRow = GObject.registerClass({
             connectors.push(monitors.get_item(i).get_connector());
         this._monitor.set_placeholder_text(connectors.filter(c => c).join(', '));
 
+        for (const [widget, key] of [[this._maximizeWidth, 'maximizeWidth'], [this._fullscreen, 'fullscreen']]) {
+            widget.set_active(this.winprop[key] ?? false);
+            widget.connect('state-set', (_widget, state) => {
+                if (state)
+                    this.winprop[key] = true;
+                else
+                    delete this.winprop[key];
+                this.emit('changed');
+            });
+        }
+
         this._updateState();
     }
 
@@ -360,6 +373,12 @@ export const WinpropsRow = GObject.registerClass({
         }
         else if (this.winprop.preferredHeight) {
             return 'preferred height';
+        }
+        else if (this.winprop.maximizeWidth) {
+            return 'maximized width';
+        }
+        else if (this.winprop.fullscreen) {
+            return 'fullscreen';
         }
         else {
             return 'no setting';
