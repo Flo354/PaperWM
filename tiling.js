@@ -91,6 +91,7 @@ let gsettings, backgroundSettings, interfaceSettings;
 let displayConfig;
 let saveState;
 let startupTimeoutId, timerId, fullscreenStartTimeout, stackSlurpTimeout, workspaceChangeTimeouts;
+let openingWindows; // new windows to insert, see openWindow
 let monitorChangeTimeout, driftTimeout;
 let workspaceSettings;
 export let inGrab;
@@ -112,6 +113,7 @@ export function enable(extension) {
     grabSignals = new Utils.Signals();
 
     workspaceChangeTimeouts = []; // init array to hold timeouts
+    openingWindows = [];
 
     // setup actions on gap changes
     let marginsGapChanged = () => {
@@ -214,6 +216,7 @@ export function disable() {
     stackSlurpTimeout = null;
     workspaceChangeTimeouts?.forEach(t => Utils.timeout_remove(t));
     workspaceChangeTimeouts = null;
+    openingWindows = null;
     Utils.timeout_remove(monitorChangeTimeout);
     monitorChangeTimeout = null;
     Utils.timeout_remove(driftTimeout);
@@ -3434,10 +3437,7 @@ export const Spaces = class Spaces extends Map {
           somewhat more stable on X11, but there's at minimum some racing with
           `wm_class` which can break the users winprop rules.
         */
-        signals.connectOneShot(actor, 'first-frame', () => {
-            allocateClone(metaWindow);
-            insertWindow(metaWindow, { existing: false });
-        });
+        signals.connectOneShot(actor, 'first-frame', () => openWindow(metaWindow));
     }
 };
 Signals.addSignalMethods(Spaces.prototype);
@@ -4107,6 +4107,25 @@ export function add_handler(_ws, metaWindow) {
     }
     // Otherwise we're dealing with a new window, so we let `window-created`
     // handle initial positioning.
+}
+
+/**
+ * Inserts a new window that has its first frame, right after that frame is painted. `first-frame` is emitted
+ * while Mutter paints, and Mutter aborts there when a window whose visibility is about to change, as that of
+ * a window just sent to another workspace, gets the focus, or is raised (49 and later).
+ * @param {Meta.Window} metaWindow
+ */
+export function openWindow(metaWindow) {
+    // Mutter may run these callbacks last in, first out: each takes the first window of the queue
+    openingWindows.push(metaWindow);
+    Utils.later_add(Meta.LaterType.RESIZE, () => {
+        const opening = openingWindows?.shift();
+        // A window that closed in between has no workspace any more
+        if (!opening?.get_workspace())
+            return;
+        allocateClone(opening);
+        insertWindow(opening, { existing: false });
+    });
 }
 
 /**
