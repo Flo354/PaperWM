@@ -129,9 +129,9 @@ export function enable(extension) {
             return false; // on return false destroys timeout
         });
     };
-    gsettings.connect('changed::vertical-margin', marginsGapChanged);
-    gsettings.connect('changed::vertical-margin-bottom', marginsGapChanged);
-    gsettings.connect('changed::window-gap', marginsGapChanged);
+    signals.connect(gsettings, 'changed::vertical-margin', marginsGapChanged);
+    signals.connect(gsettings, 'changed::vertical-margin-bottom', marginsGapChanged);
+    signals.connect(gsettings, 'changed::window-gap', marginsGapChanged);
     const changedBorder = () => {
         spaces.forEach(s => {
             Settings.prefs.selection_border_size <= 0 ? s.hideSelection() : s.showSelection();
@@ -140,9 +140,9 @@ export function enable(extension) {
             }
         });
     };
-    gsettings.connect('changed::selection-border-size', changedBorder);
-    gsettings.connect('changed::selection-border-radius-top', changedBorder);
-    gsettings.connect('changed::selection-border-radius-bottom', changedBorder);
+    signals.connect(gsettings, 'changed::selection-border-size', changedBorder);
+    signals.connect(gsettings, 'changed::selection-border-radius-top', changedBorder);
+    signals.connect(gsettings, 'changed::selection-border-radius-bottom', changedBorder);
 
     backgroundGroup = Main.layoutManager._backgroundGroup;
 
