@@ -21,4 +21,5 @@ export * as Columns from './columns.js';
 export * as Attention from './attention.js';
 export * as HotkeyOverlay from './hotkeyOverlay.js';
 export * as Rules from './rules.js';
+export * as ResizeAnimation from './resizeAnimation.js';
 export * as Tabs from './tabs.js';

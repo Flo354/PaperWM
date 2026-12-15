@@ -40,6 +40,7 @@ export function enable(extension) {
         'workspace-colors',
         'default-background',
         'animation-time',
+        'window-resize-animation',
         'drift-speed',
         'drag-drift-speed',
         'default-show-top-bar',

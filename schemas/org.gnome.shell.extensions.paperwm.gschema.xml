@@ -763,6 +763,12 @@
         <summary>Duration of animations in seconds</summary>
     </key>
 
+    <key type="b" name="window-resize-animation">
+        <default>true</default>
+        <summary>Animate the size changes of tiled windows</summary>
+        <description>When PaperWM resizes a tiled window, the window grows or shrinks over the animation time while its old content fades out over the new one, as in niri. Off, the window takes its new size at once.</description>
+    </key>
+
     <key type="i" name="drift-speed">
         <default>2</default>
         <summary>Drift speed (px/ms) when using "drifting view to the left/right" keybinds</summary>

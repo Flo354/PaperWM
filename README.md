@@ -384,6 +384,10 @@ Setting | Description | Input Type | Default value
 --------|-------------|------------|--------------
 <code>workspace&#8209;colors</code>  | Sets the workspace background color palette. | _String array of colors_ | `['#314E6C', '#565248', '#445632', '#663822', '#494066',   '#826647', '#4B6983', '#807D74', '#5D7555', '#884631', '#625B81', '#B39169', '#7590AE', '#BAB5AB', '#83A67F', '#C1665A', '#887FA3', '#E0C39E']`
 
+Setting | Description | Input Type | Default value
+--------|-------------|------------|--------------
+<code>window&#8209;resize&#8209;animation</code> | Animates the size changes PaperWM makes to tiled windows, as in [niri](https://github.com/YaLTeR/niri): a window grows or shrinks over the animation time while its old content fades out over the new one. When `false`, windows take their new size at once. | _Boolean_ | `true`
+
 ## Gnome Top Bar opacity / styling ##
 
 PaperWM by default changes the opacity of the Gnome Top Bar.  This styling is used for certain PaperWM features.  However, this styling may conflict with the Top Bar styling of other extensions (that you may prefer have style the Top Bar instead).
