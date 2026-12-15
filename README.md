@@ -128,6 +128,7 @@ You can scroll the tiling by swiping the trackpad horizontally with three finger
 | <kbd>Super</kbd><kbd>C</kbd>                                                                      | Center windows horizontally |
 | <kbd>Shift</kbd><kbd>Super</kbd><kbd>F</kbd>                                                      | Toggle fullscreen |
 | <kbd>Super</kbd><kbd>F</kbd>                                                                      | Maximize the width of a window |
+| <kbd>Super</kbd><kbd>Ctrl</kbd><kbd>F</kbd>                                                       | Widen the active column to the width the other columns in view leave free |
 | <kbd>Shift</kbd><kbd>Super</kbd><kbd>+</kbd>                                                      | Increment window height (scratch or vertically tiled windows) |
 | <kbd>Shift</kbd><kbd>Super</kbd><kbd>-</kbd>                                                      | Decrement window height (scratch or vertically tiled windows) |
 | <kbd>Super</kbd><kbd>+</kbd>                                                                      | Increment window width |

@@ -77,6 +77,7 @@ const actions = {
         'center',
         'paper-toggle-fullscreen',
         'toggle-maximize-width',
+        'expand-to-available-width',
         'resize-h-inc',
         'resize-h-dec',
         'resize-w-inc',

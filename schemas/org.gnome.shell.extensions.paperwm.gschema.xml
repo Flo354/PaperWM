@@ -449,6 +449,11 @@
       <default><![CDATA[['<Super>BackSpace']]]></default>
       <summary>Close the active window</summary>
     </key>
+
+    <key type="as" name="expand-to-available-width">
+      <default><![CDATA[['<Super><Ctrl>f']]]></default>
+      <summary>Widen the active column to the width the other columns in view leave free</summary>
+    </key>
   </schema>
 
   <schema id="org.gnome.shell.extensions.paperwm.workspace">

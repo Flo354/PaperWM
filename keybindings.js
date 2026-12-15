@@ -6,7 +6,7 @@ import * as Main from 'resource:///org/gnome/shell/ui/main.js';
 
 import {
     Settings, Utils, Tiling, Navigator,
-    App, Scratch, LiveAltTab, Topbar
+    App, Scratch, LiveAltTab, Topbar, Columns
 } from './imports.js';
 
 const Seat = (global.stage.get_context?.().get_backend() ??
@@ -346,6 +346,10 @@ export function setupActions(settings) {
             }
             Tiling.resizeHandler(metaWindow);
         }, Meta.KeyBindingFlags.PER_WINDOW);
+
+    registerPaperAction('expand-to-available-width',
+        Columns.expandToAvailableWidth,
+        Meta.KeyBindingFlags.PER_WINDOW);
 }
 
 export function idOf(mutterName) {

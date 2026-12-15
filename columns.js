@@ -1,0 +1,75 @@
+import { Settings, Tiling } from './imports.js';
+
+/**
+ * Column actions after niri's: each acts on the column of the window it is given, in its space.
+ */
+
+/**
+ * The width of a column: Space.layout gives all the windows of a column the same width.
+ * @param {Meta.Window[]} column
+ * @returns {number}
+ */
+function columnWidth(column) {
+    return Math.max(...column.map(w => w.get_frame_rect().width));
+}
+
+/**
+ * The columns fully in view, where the view is headed (`Space.isFullyVisible`), as the indexes of the
+ * first and the last. They include the column at `index`, or there are none.
+ * @param {Space} space
+ * @param {number} index
+ * @returns {number[]|null} `[first, last]`, or null when the column at `index` is not fully in view
+ */
+function columnsInView(space, index) {
+    const inView = i => space.isFullyVisible(space[i][0]);
+    if (!inView(index))
+        return null;
+
+    let first = index, last = index;
+    while (first > 0 && inView(first - 1))
+        first--;
+    while (last < space.length - 1 && inView(last + 1))
+        last++;
+    return [first, last];
+}
+
+/**
+ * Widens the window's column to the width the other columns in view leave free, and scrolls them all
+ * into view. Alone in view, the column takes the full width, as `toggleMaximizeHorizontally` does, which
+ * the same action undoes.
+ * @param {Meta.Window} metaWindow
+ */
+export function expandToAvailableWidth(metaWindow) {
+    const space = Tiling.spaces.spaceOfWindow(metaWindow);
+    const index = space?.indexOf(metaWindow) ?? -1;
+    if (index === -1 || metaWindow.fullscreen)
+        return;
+
+    const range = columnsInView(space, index);
+    if (!range)
+        return;
+
+    // The center focus mode puts the selected window back in the middle: only the full width fits
+    const [first, last] = range;
+    if (first === last || space.focusMode === Tiling.FocusModes.CENTER) {
+        Tiling.toggleMaximizeHorizontally(metaWindow);
+        return;
+    }
+
+    const workArea = space.workArea();
+    const margin = Settings.prefs.horizontal_margin;
+    let taken = (last - first) * Settings.prefs.window_gap;
+    for (let i = first; i <= last; i++)
+        taken += columnWidth(space[i]);
+    const available = workArea.width - 2 * margin - taken;
+    if (available <= 0)
+        return;
+
+    // The first column in view at the margin: once wider, the window's column ends at the other margin.
+    // Columns left of the window's keep their place when it widens.
+    Tiling.move_to(space, space[first][0], { x: workArea.x + margin });
+
+    // Space.layout gives the column the width of its selected window, and follows its resize
+    const f = metaWindow.get_frame_rect();
+    metaWindow.move_resize_frame(true, f.x, f.y, columnWidth(space[index]) + available, f.height);
+}

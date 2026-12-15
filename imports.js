@@ -17,4 +17,5 @@ export * as Topbar from './topbar.js';
 export * as Utils from './utils.js';
 export * as Workspace from './workspace.js';
 export * as OverviewLayout from './overviewlayout.js';
+export * as Columns from './columns.js';
 export * as Rules from './rules.js';
