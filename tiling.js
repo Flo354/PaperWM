@@ -4179,7 +4179,7 @@ export function insertWindow(metaWindow, options = {}) {
 
     const actor = metaWindow.get_compositor_private();
 
-    let overwriteSpace;
+    let overwriteSpace, preferredHeight;
     if (!existing) {
         metaWindow._openedAt = GLib.get_monotonic_time();
 
@@ -4208,6 +4208,7 @@ export function insertWindow(metaWindow, options = {}) {
 
             // pass winprop properties to metaWindow
             metaWindow.preferredWidth = winprop.preferredWidth;
+            preferredHeight = winprop.preferredHeight;
 
             overwriteSpace = Rules.openingSpaceIndex(metaWindow, winprop);
             if (overwriteSpace !== undefined) {
@@ -4346,9 +4347,12 @@ Opening "${metaWindow?.title}" on current space.`);
             return;
         }
 
+        const allocator = preferredHeight
+            ? Rules.allocatePreferredHeight(metaWindow, preferredHeight) : allocateEqualHeight;
+
         // has slurpPosition but no timeout
         if (!timeout) {
-            slurp(active, slurpPosition);
+            slurp(active, slurpPosition, allocator);
             dropCallback(metaWindow);
             return;
         }
@@ -4358,7 +4362,7 @@ Opening "${metaWindow?.title}" on current space.`);
             GLib.PRIORITY_DEFAULT,
             100,
             () => {
-                slurp(active, slurpPosition);
+                slurp(active, slurpPosition, allocator);
                 dropCallback(metaWindow);
                 return false; // on return false destroys timeout
             });
@@ -5386,9 +5390,10 @@ export function allocateEqualHeight(column, available) {
  * stacking it.
  * @param {Meta.Window} metaWindow
  * @param {Boolean} below
+ * @param {Function} allocator the Space.layout allocator for the heights in the column
  * @returns
  */
-export function slurp(metaWindow, insertAt = SlurpInsertPosition.BOTTOM) {
+export function slurp(metaWindow, insertAt = SlurpInsertPosition.BOTTOM, allocator = allocateEqualHeight) {
     if (!metaWindow) {
         return;
     }
@@ -5466,7 +5471,7 @@ export function slurp(metaWindow, insertAt = SlurpInsertPosition.BOTTOM) {
     // after columns have slurped, "to" index may have changed
     space.layout(true, {
         customAllocators: {
-            [to]: allocateEqualHeight,
+            [to]: allocator,
         },
         ensure: false,
     });

@@ -199,6 +199,40 @@
                         <property name="margin_top">6</property>
                         <property name="margin_bottom">6</property>
                         <property name="column_spacing">32</property>
+                        <property name="tooltip_markup" translatable="yes">Height of the window when it opens in a column with other windows, as the positions down and up for new windows open it. Can be a percent value (e.g. &lt;i&gt;30%&lt;/i&gt;) or pixel value (e.g. &lt;i&gt;400px&lt;/i&gt;). &lt;i&gt;Note: this property is ignored for windows opened on the scratch layer.&lt;/i&gt;</property>
+                        <child>
+                          <object class="GtkLabel">
+                            <property name="focusable">False</property>
+                            <property name="hexpand">1</property>
+                            <property name="use_markup">True</property>
+                            <property name="label" translatable="yes">Preferred height &lt;i&gt;(with &lt;b&gt;%&lt;/b&gt; or &lt;b&gt;px&lt;/b&gt; unit)&lt;/i&gt;</property>
+                            <property name="xalign">0</property>
+                            <layout>
+                              <property name="column">0</property>
+                              <property name="row">0</property>
+                            </layout>
+                          </object>
+                        </child>
+                        <child>
+                          <object class="GtkEntry" id="preferredHeight">
+                            <property name="width_chars">12</property>
+                            <property name="max_width_chars">12</property>
+                            <layout>
+                              <property name="column">2</property>
+                              <property name="row">0</property>
+                            </layout>
+                          </object>
+                        </child>
+                      </object>
+                    </child>
+                    <child>
+                      <object class="GtkGrid">
+                        <property name="focusable">False</property>
+                        <property name="margin_start">12</property>
+                        <property name="margin_end">12</property>
+                        <property name="margin_top">6</property>
+                        <property name="margin_bottom">6</property>
+                        <property name="column_spacing">32</property>
                         <property name="tooltip_markup" translatable="yes">Workspace the application opens on. Applies to the windows it opens as it starts: the first one, and those that follow within a minute. Its dialogs stay with their window, and the windows it opens later open on the current workspace.</property>
                         <child>
                           <object class="GtkLabel">

@@ -7,7 +7,8 @@ import { Settings, Tiling, Utils } from './imports.js';
 
 /**
  * Winprops as windows open, after niri's window rules. Where a window opens: its workspace (`spaceIndex`), the
- * `monitor` that shows it, its `position` among the windows there.
+ * `monitor` that shows it, its `position` among the windows there. What it opens as: `preferredHeight` in a
+ * column.
  *
  * `_openedAt`, set on every window PaperWM opens, is the time it did, in microseconds. It survives disable, as
  * Tiling's saveState: a window without it opened while PaperWM was not there to see it, and opens on enable.
@@ -213,4 +214,29 @@ function monitorSpaceIndex(metaWindow, connectors) {
             return space === Tiling.spaces.spaceOfWindow(metaWindow) ? undefined : space.index;
     }
     return undefined;
+}
+
+/**
+ * A Space.layout allocator for the column a window joins as it opens: that window takes its preferred
+ * height, and the other windows share the rest of the column.
+ * @param {Meta.Window} metaWindow
+ * @param {string} preferredHeight the winprop's `preferredHeight`, e.g. `30%` or `400px`
+ * @returns {Function}
+ */
+export function allocatePreferredHeight(metaWindow, preferredHeight) {
+    const value = Number((preferredHeight.match(/\d+/) ?? ['0'])[0]);
+    const unit = (preferredHeight.match(/[a-zA-Z%]+/) ?? [''])[0];
+
+    return (column, available) => {
+        if (column.length < 2 || !column.includes(metaWindow) || value <= 0)
+            return Tiling.allocateEqualHeight(column, available);
+
+        available -= (column.length - 1) * Settings.prefs.window_gap;
+        // Leaves the other windows 50 px each at least, as allocateDefault does
+        const height = Math.min(
+            unit === '%' ? Math.floor(available * Math.min(value, 100) / 100) : value,
+            available - (column.length - 1) * 50);
+        const others = Math.floor((available - height) / (column.length - 1));
+        return column.map(w => w === metaWindow ? height : others);
+    };
 }

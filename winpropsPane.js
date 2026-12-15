@@ -107,6 +107,7 @@ export const WinpropsRow = GObject.registerClass({
         'title',
         'scratchLayer',
         'preferredWidth',
+        'preferredHeight',
         'space',
         'position',
         'focus',
@@ -170,6 +171,7 @@ export const WinpropsRow = GObject.registerClass({
 
             // if is active then disable the preferredWidth input
             this._preferredWidth.set_sensitive(!isActive);
+            this._preferredHeight.set_sensitive(!isActive);
             this._position.set_sensitive(!isActive);
 
             this.emit('changed');
@@ -230,6 +232,10 @@ export const WinpropsRow = GObject.registerClass({
             this.winprop.focus = isActive;
             this.emit('changed');
         });
+
+        // A percent value (e.g. `30%`) or a pixel value (e.g. `400px`)
+        this._connectEntry(this._preferredHeight, 'preferredHeight', /\d.*(%|px)$/);
+        this._preferredHeight.set_sensitive(!this.winprop.scratch_layer);
 
         this._connectEntry(this._position, 'position', /^\d+$/, Number);
         this._position.set_sensitive(!this.winprop.scratch_layer);
@@ -351,6 +357,9 @@ export const WinpropsRow = GObject.registerClass({
         }
         else if (this.winprop.position !== undefined) {
             return 'position';
+        }
+        else if (this.winprop.preferredHeight) {
+            return 'preferred height';
         }
         else {
             return 'no setting';
