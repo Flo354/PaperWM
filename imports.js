@@ -19,3 +19,4 @@ export * as Workspace from './workspace.js';
 export * as OverviewLayout from './overviewlayout.js';
 export * as Columns from './columns.js';
 export * as Rules from './rules.js';
+export * as Tabs from './tabs.js';

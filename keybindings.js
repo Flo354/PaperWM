@@ -6,7 +6,7 @@ import * as Main from 'resource:///org/gnome/shell/ui/main.js';
 
 import {
     Settings, Utils, Tiling, Navigator,
-    App, Scratch, LiveAltTab, Topbar, Columns
+    App, Scratch, LiveAltTab, Topbar, Columns, Tabs
 } from './imports.js';
 
 const Seat = (global.stage.get_context?.().get_backend() ??
@@ -367,6 +367,10 @@ export function setupActions(settings) {
         (mw, _space) => Columns.moveColumnToEdge(mw, false));
     registerMinimapAction('move-last',
         (mw, _space) => Columns.moveColumnToEdge(mw, true));
+
+    registerPaperAction('toggle-tabbed-column',
+        Tabs.toggle,
+        Meta.KeyBindingFlags.PER_WINDOW);
 }
 
 export function idOf(mutterName) {

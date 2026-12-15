@@ -76,6 +76,7 @@ const actions = {
         'barf-out-active',
         'consume-or-expel-left',
         'consume-or-expel-right',
+        'toggle-tabbed-column',
         'center-horizontally',
         'center-vertically',
         'center',

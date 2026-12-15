@@ -93,6 +93,8 @@ Activating a window will ensure it's fully visible, scrolling the tiling if nece
 
 Pressing <kbd>Super</kbd><kbd>I</kbd> will move the window to the right below the active window, tiling them vertically in a column. <kbd>Super</kbd><kbd>O</kbd> will do the opposite, pushing the bottom window out of the current column.
 
+<kbd>Super</kbd><kbd>W</kbd> shows the active column as tabs, as in [niri](https://github.com/YaLTeR/niri): its windows all take the height of the column, only the active tab shows, and a bar on the left of the column shows its tabs. <kbd>Super</kbd><kbd>Up</kbd> and <kbd>Super</kbd><kbd>Down</kbd> switch tabs, as does a click on the bar, unless a window covers it with its invisible resize border: with the default window gap, the window on its left does. <kbd>Super</kbd><kbd>W</kbd> again stacks the windows back. Windows come into a tabbed column and go out of it as they do with any column: <kbd>Super</kbd><kbd>I</kbd>, <kbd>Super</kbd><kbd>O</kbd>, or a new window opened below the active one. The bar can be styled through the `paperwm-tab-indicator`, `paperwm-tab-indicator-tab` and `paperwm-tab-indicator-tab-active` CSS classes (see `user.css` in [User configuration & development](#user-configuration--development) section); the active tab also takes the selection color from `tile-preview`.
+
 You can scroll the tiling by swiping the trackpad horizontally with three fingers (Wayland only), swiping the panel on a touch screen, or using the mouse scroll wheel on the topbar.
 
 <kbd>Alt</kbd><kbd>Tab</kbd> is of course also available.
@@ -126,6 +128,7 @@ You can scroll the tiling by swiping the trackpad horizontally with three finger
 | <kbd>Super</kbd><kbd>O</kbd>                                                                      | Expel the bottom window from vertically tiled windows |
 | <kbd>Shift</kbd><kbd>Super</kbd><kbd>O</kbd>                                                      | Expel the active window from vertically tiled windows |
 | <kbd>Super</kbd><kbd>Ctrl</kbd><kbd>[</kbd> or <kbd>Super</kbd><kbd>Ctrl</kbd><kbd>]</kbd>        | Move the active window into the column on the left or right, or out of its column to that side |
+| <kbd>Super</kbd><kbd>W</kbd>                                                                      | Show the active column as tabs, or as a stack again |
 | <kbd>Super</kbd><kbd>Ctrl</kbd><kbd>Home</kbd> or <kbd>Super</kbd><kbd>Ctrl</kbd><kbd>End</kbd>   | Move the active column to the start or the end |
 | <kbd>Super</kbd><kbd>C</kbd>                                                                      | Center windows horizontally |
 | <kbd>Super</kbd><kbd>Ctrl</kbd><kbd>C</kbd>                                                       | Center the columns in view |

@@ -479,6 +479,11 @@
       <default><![CDATA[['<Super><Ctrl>End']]]></default>
       <summary>Move the active column to the end</summary>
     </key>
+
+    <key type="as" name="toggle-tabbed-column">
+      <default><![CDATA[['<Super>w']]]></default>
+      <summary>Show the active column as tabs, or as a stack again</summary>
+    </key>
   </schema>
 
   <schema id="org.gnome.shell.extensions.paperwm.workspace">

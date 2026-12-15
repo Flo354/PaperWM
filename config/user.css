@@ -81,4 +81,19 @@ DEFAULT STYLES ARE PROVIDED BELOW FOR REFERENCE:
     border-radius: 1px;
 }
 
+.paperwm-tab-indicator {
+    spacing: 4px;
+}
+
+.paperwm-tab-indicator-tab {
+    width: 4px;
+    border-radius: 2px;
+    background-color: rgba(154, 153, 150, 0.7);
+}
+
+.paperwm-tab-indicator-tab-active {
+    width: 2px;
+    border-radius: 2px;
+}
+
 */
