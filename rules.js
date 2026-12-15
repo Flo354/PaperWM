@@ -6,7 +6,8 @@ import * as Main from 'resource:///org/gnome/shell/ui/main.js';
 import { Settings, Tiling, Utils } from './imports.js';
 
 /**
- * Winprops as windows open, after niri's window rules. Where a window opens: its workspace (`spaceIndex`).
+ * Winprops as windows open, after niri's window rules. Where a window opens: its workspace (`spaceIndex`), its
+ * `position` among the windows there.
  *
  * `_openedAt`, set on every window PaperWM opens, is the time it did, in microseconds. It survives disable, as
  * Tiling's saveState: a window without it opened while PaperWM was not there to see it, and opens on enable.
@@ -114,7 +115,7 @@ export function openUnopened() {
 }
 
 /**
- * The workspace a new window opens on by its winprop.
+ * The workspace a new window opens on by its winprop. Keeps the winprop's position for openingColumn.
  * @param {Meta.Window} metaWindow
  * @param {object} winprop the winprop `metaWindow` matches
  * @returns {number|undefined} a workspace index, undefined for the current workspace
@@ -123,6 +124,8 @@ export function openingSpaceIndex(metaWindow, winprop) {
     if (!opensByWinprop(metaWindow, winprop))
         return undefined;
 
+    if (!winprop.scratch_layer)
+        metaWindow._openingPosition = winprop.position;
     return winprop.spaceIndex;
 }
 
@@ -158,6 +161,30 @@ function opensByWinprop(metaWindow, winprop) {
 
 function isStarting(metaWindow) {
     return GLib.get_monotonic_time() - metaWindow._openedAt < STARTING;
+}
+
+/**
+ * The column a window opens at by the position of its winprop: after the windows of the space whose winprop has
+ * a lower position, or the same, and before every other window. In whatever order they open, windows end up
+ * in the order of their positions, from the left.
+ * @param {Meta.Window} metaWindow
+ * @param {Tiling.Space} space
+ * @returns {number|undefined} undefined when the window does not open by a position
+ */
+export function openingColumn(metaWindow, space) {
+    const position = metaWindow._openingPosition;
+    delete metaWindow._openingPosition;
+    if (position === undefined)
+        return undefined;
+
+    const index = space.findLastIndex(column =>
+        column.some(w => Settings.find_winprop(w)?.position <= position)) + 1;
+    // A workspace whose applications start while the user is elsewhere shows the first of their windows, not
+    // the one that opened first
+    const selected = space.selectedWindow;
+    if (selected && index <= space.indexOf(selected) && isStarting(selected) && space !== Tiling.spaces.activeSpace)
+        space.selectedWindow = metaWindow;
+    return index;
 }
 
 /**

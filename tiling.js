@@ -4316,7 +4316,8 @@ Opening "${metaWindow?.title}" on current space.`);
     }
     ok && clone.set_position(x, y);
 
-    if (!space.addWindow(metaWindow, getOpenWindowPositionIndex(space)))
+    const openingColumn = Rules.openingColumn(metaWindow, space);
+    if (!space.addWindow(metaWindow, openingColumn ?? getOpenWindowPositionIndex(space)))
         return;
 
     metaWindow.unmake_above();
@@ -4339,7 +4340,8 @@ Opening "${metaWindow?.title}" on current space.`);
             break;
         }
 
-        if (!slurpPosition) {
+        // A window that opens at a position of its own keeps its column
+        if (!slurpPosition || openingColumn !== undefined) {
             dropCallback(metaWindow);
             return;
         }

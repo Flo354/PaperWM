@@ -107,6 +107,7 @@ export const WinpropsRow = GObject.registerClass({
         'scratchLayer',
         'preferredWidth',
         'space',
+        'position',
         'focus',
         'deleteButton',
     ],
@@ -167,6 +168,7 @@ export const WinpropsRow = GObject.registerClass({
 
             // if is active then disable the preferredWidth input
             this._preferredWidth.set_sensitive(!isActive);
+            this._position.set_sensitive(!isActive);
 
             this.emit('changed');
         });
@@ -227,7 +229,34 @@ export const WinpropsRow = GObject.registerClass({
             this.emit('changed');
         });
 
+        this._connectEntry(this._position, 'position', /^\d+$/, Number);
+        this._position.set_sensitive(!this.winprop.scratch_layer);
+
         this._updateState();
+    }
+
+    /**
+     * Keeps a winprop property in sync with an entry, empty when the winprop does not have the property.
+     * @param {Gtk.Entry} entry
+     * @param {string} key
+     * @param {RegExp} valid the texts the property can be made from
+     * @param {Function} parse makes the property from a text
+     */
+    _connectEntry(entry, key, valid, parse = text => text) {
+        entry.set_text(`${this.winprop[key] ?? ''}`);
+        entry.connect('changed', () => {
+            const text = entry.get_text();
+            const isError = text !== '' && !valid.test(text);
+            this._setError(entry, isError);
+            if (isError)
+                return;
+
+            if (text)
+                this.winprop[key] = parse(text);
+            else
+                delete this.winprop[key];
+            this.emit('changed');
+        });
     }
 
     /**
@@ -306,6 +335,9 @@ export const WinpropsRow = GObject.registerClass({
         }
         else if (this.winprop.spaceIndex !== undefined) {
             return 'workspace';
+        }
+        else if (this.winprop.position !== undefined) {
+            return 'position';
         }
         else {
             return 'no setting';
