@@ -72,6 +72,8 @@ const actions = {
         'slurp-in',
         'barf-out',
         'barf-out-active',
+        'consume-or-expel-left',
+        'consume-or-expel-right',
         'center-horizontally',
         'center-vertically',
         'center',

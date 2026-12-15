@@ -354,6 +354,14 @@ export function setupActions(settings) {
     registerPaperAction('center-visible-columns',
         Columns.centerVisibleColumns,
         Meta.KeyBindingFlags.PER_WINDOW);
+
+    registerPaperAction('consume-or-expel-left',
+        (mw, _space) => Columns.consumeOrExpel(mw, -1),
+        Meta.KeyBindingFlags.PER_WINDOW);
+
+    registerPaperAction('consume-or-expel-right',
+        (mw, _space) => Columns.consumeOrExpel(mw, 1),
+        Meta.KeyBindingFlags.PER_WINDOW);
 }
 
 export function idOf(mutterName) {

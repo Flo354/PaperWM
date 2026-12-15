@@ -97,3 +97,45 @@ export function centerVisibleColumns(metaWindow) {
     const workArea = space.workArea();
     Tiling.move_to(space, space[first][0], { x: workArea.x + Math.round((workArea.width - width) / 2) });
 }
+
+/**
+ * Moves the window out of its column, into a column of its own on the side `direction` names; alone in
+ * its column, moves it to the bottom of the neighbouring column on that side, at that column's width.
+ * @param {Meta.Window} metaWindow
+ * @param {number} direction -1 for the left, 1 for the right
+ */
+export function consumeOrExpel(metaWindow, direction) {
+    const space = Tiling.spaces.spaceOfWindow(metaWindow);
+    const index = space?.indexOf(metaWindow) ?? -1;
+    if (index === -1)
+        return;
+
+    const column = space[index];
+    let changed;
+    if (column.length > 1) {
+        column.splice(column.indexOf(metaWindow), 1);
+        space.splice(direction < 0 ? index : index + 1, 0, [metaWindow]);
+        changed = space.indexOf(column[0]);
+    } else {
+        const target = space[index + direction];
+        if (!target)
+            return;
+
+        // Space.layout reads the width of the selected window's column from the tiled width
+        // saveFullscreenFrame keeps, before the window takes it
+        Tiling.saveFullscreenFrame(metaWindow, true);
+        metaWindow._fullscreen_frame.tiledWidth = columnWidth(target);
+
+        space.splice(index, 1);
+        target.push(metaWindow);
+        changed = space.indexOf(metaWindow);
+    }
+
+    space.layout(true, {
+        customAllocators: { [changed]: Tiling.allocateEqualHeight },
+        ensure: false,
+    });
+    // The minimap rebuilds its columns
+    space.emit('full-layout');
+    Tiling.ensureViewport(metaWindow, space, { force: true });
+}

@@ -459,6 +459,16 @@
       <default><![CDATA[['<Super><Ctrl>c']]]></default>
       <summary>Center the columns in view</summary>
     </key>
+
+    <key type="as" name="consume-or-expel-left">
+      <default><![CDATA[['<Super><Ctrl>bracketleft']]]></default>
+      <summary>Move the active window into the column on the left, or out of its column to the left</summary>
+    </key>
+
+    <key type="as" name="consume-or-expel-right">
+      <default><![CDATA[['<Super><Ctrl>bracketright']]]></default>
+      <summary>Move the active window into the column on the right, or out of its column to the right</summary>
+    </key>
   </schema>
 
   <schema id="org.gnome.shell.extensions.paperwm.workspace">
