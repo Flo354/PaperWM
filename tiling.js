@@ -8,7 +8,7 @@ import St from 'gi://St';
 import * as Main from 'resource:///org/gnome/shell/ui/main.js';
 
 import {
-    Settings, Utils, Lib, Gestures, Navigator, Grab, Topbar, Scratch, Stackoverlay, Background
+    Settings, Utils, Lib, Gestures, Navigator, Grab, Topbar, Scratch, Stackoverlay, Background, Rules
 } from './imports.js';
 import { Easer, DispatcherMode } from './utils.js';
 import { ClickOverlay } from './stackoverlay.js';
@@ -181,6 +181,8 @@ export function enable(extension) {
                 s.viewportMoveToX(0);
                 s.viewportMoveToX(x);
             });
+
+            Rules.openUnopened();
         });
     };
 
@@ -2215,6 +2217,8 @@ border-radius: ${borderWidth}px;
             .sort(xz_comparator(workspace.list_windows()));
 
         windows.forEach((meta_window, _i) => {
+            if (Rules.isUnopened(meta_window))
+                return;
             if (meta_window.above || meta_window.minimized) {
                 // Rough heuristic to figure out if a window should float
                 Scratch.makeScratch(meta_window);
@@ -2346,6 +2350,7 @@ export const Spaces = class Spaces extends Map {
                 addResizeHandler(w);
                 addPositionHandler(w);
             });
+        Rules.findUnopened();
         this._initDone = true;
 
         // Initialize spaces _after_ monitors are set up
@@ -4163,6 +4168,8 @@ export function insertWindow(metaWindow, options = {}) {
 
     let overwriteSpace;
     if (!existing) {
+        metaWindow._openedAt = GLib.get_monotonic_time();
+
         /**
          * Note: Can't trust global.display.focus_window to determine currently focused window.
          * The mru is more flexible. (global.display.focus_window does not always agree with mru[0]).
