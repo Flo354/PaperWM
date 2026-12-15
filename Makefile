@@ -74,12 +74,12 @@ uninstall:
 	fi
 	@if [ -L $(TARGET) ];                                     \
 	then                                                   \
-		$(call rich_echo,"RM", "$(TARGET)")                   \
-		rm $(EXT);                                         \
+		$(call rich_echo,"RM", "$(TARGET)");                  \
+		rm $(TARGET);                                      \
 	else                                                   \
-		read -p "Remove $(TARGET)? (y/N): " -n 1 -r           \
-		echo                                               \
-		[[ $$REPLY =~ ^[Yy]$ ]] && rm -rf $(TARGET);       \
+		read -p "Remove $(TARGET)? (y/N): " -n 1 -r;          \
+		echo;                                              \
+		[[ $$REPLY =~ ^[Yy]$$ ]] && rm -rf $(TARGET);      \
 	fi
 
 
