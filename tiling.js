@@ -4201,7 +4201,7 @@ export function insertWindow(metaWindow, options = {}) {
             // pass winprop properties to metaWindow
             metaWindow.preferredWidth = winprop.preferredWidth;
 
-            overwriteSpace = winprop.spaceIndex;
+            overwriteSpace = Rules.openingSpaceIndex(metaWindow, winprop);
             if (overwriteSpace !== undefined) {
                 if (typeof overwriteSpace !== "number") {
                     console.error("#winprops", `${overwriteSpace} is not a valid index. Ignoring.`);

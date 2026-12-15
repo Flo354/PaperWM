@@ -199,6 +199,7 @@
                         <property name="margin_top">6</property>
                         <property name="margin_bottom">6</property>
                         <property name="column_spacing">32</property>
+                        <property name="tooltip_markup" translatable="yes">Workspace the application opens on. Applies to the windows it opens as it starts: the first one, and those that follow within a minute. Its dialogs stay with their window, and the windows it opens later open on the current workspace.</property>
                         <child>
                           <object class="GtkLabel">
                             <property name="focusable">False</property>

@@ -1,3 +1,4 @@
+import GLib from 'gi://GLib';
 import Meta from 'gi://Meta';
 
 import * as Main from 'resource:///org/gnome/shell/ui/main.js';
@@ -5,11 +6,15 @@ import * as Main from 'resource:///org/gnome/shell/ui/main.js';
 import { Settings, Tiling, Utils } from './imports.js';
 
 /**
- * Winprops as windows open.
+ * Winprops as windows open, after niri's window rules. Where a window opens: its workspace (`spaceIndex`).
  *
  * `_openedAt`, set on every window PaperWM opens, is the time it did, in microseconds. It survives disable, as
  * Tiling's saveState: a window without it opened while PaperWM was not there to see it, and opens on enable.
  */
+
+// An application starts for this long after its first window, in microseconds. As long as niri's window
+// rules match `at-startup`
+const STARTING = 60 * 1000 * 1000;
 
 // Longer than a lock lasts, in milliseconds: 24 days, the most that a signed 32-bit integer holds
 const LOCK = 2 ** 31 - 1;
@@ -106,6 +111,53 @@ export function openUnopened() {
             Tiling.openWindow(metaWindow);
         });
     });
+}
+
+/**
+ * The workspace a new window opens on by its winprop.
+ * @param {Meta.Window} metaWindow
+ * @param {object} winprop the winprop `metaWindow` matches
+ * @returns {number|undefined} a workspace index, undefined for the current workspace
+ */
+export function openingSpaceIndex(metaWindow, winprop) {
+    if (!opensByWinprop(metaWindow, winprop))
+        return undefined;
+
+    return winprop.spaceIndex;
+}
+
+/**
+ * Whether a new window opens where its winprop says. The windows of an application do while it starts: its
+ * first one, and those that follow within a minute, as an application that autostarts or restores its session
+ * opens them. Not the others, so that a window moved away from the winprop's workspace is not brought back by
+ * its own dialogs or new windows: a transient stays with its parent, and a window opened later, or from
+ * a window of the application, opens on the current workspace.
+ * @param {Meta.Window} metaWindow
+ * @param {object} winprop the winprop `metaWindow` matches
+ * @returns {boolean}
+ */
+function opensByWinprop(metaWindow, winprop) {
+    if (Tiling.isTransient(metaWindow))
+        return false;
+
+    const isOpened = w => w !== metaWindow && w._openedAt !== undefined;
+    // The application's that the winprop matches, also those that another winprop matches better, by their title.
+    // A `*` winprop matches none by itself: find_winprop falls back on it
+    const others = global.display.list_all_windows().filter(w => isOpened(w) &&
+        w.window_type === Meta.WindowType.NORMAL && !Tiling.isTransient(w) &&
+        w.wm_class === metaWindow.wm_class &&
+        (Settings.winprop_match_p(w, winprop) || Settings.find_winprop(w) === winprop));
+    if (others.length === 0)
+        return true;
+
+    if (metaWindow.window_type !== Meta.WindowType.NORMAL || !others.every(isStarting))
+        return false;
+    const lastUsed = global.display.get_tab_list(Meta.TabList.NORMAL_ALL, metaWindow.get_workspace()).find(isOpened);
+    return !others.includes(lastUsed);
+}
+
+function isStarting(metaWindow) {
+    return GLib.get_monotonic_time() - metaWindow._openedAt < STARTING;
 }
 
 /**

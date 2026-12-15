@@ -279,6 +279,8 @@ Property              | Input type                          | Input example | De
 `scratch_layer`       | Boolean                             | `true`, `false`  | if `true` window will be placed on the scratch layer.
 `preferredWidth`      | String value with `%` or `px` unit         | `"50%"`, `"450px"`    | resizes the window width to the preferred width when it's created. </br>_Note<sup>1</sup>: property not applicable to windows on scratch layer._
 
+The workspace set in the settings UI applies to the windows an application opens as it starts: the first one, and those that follow within a minute, as when it starts with your session. They can be moved afterwards. Its dialogs stay with their window, and the windows it opens later open on the current workspace.
+
 Window properties can be added using the `Winprops` tab of the PaperWM extension settings:
 
 https://user-images.githubusercontent.com/30424662/211422647-79e64d56-5dbb-4054-b9a6-32bf3194b636.mp4
